@@ -28,6 +28,45 @@ The sample above is a **harmless test fixture**, not malware: see [Safety](#safe
 | YARA | Bundled rule set in `sfi/rules/`, or your own rules with `--rules`. Works with **yara-python** or **YARA-X**. |
 | Verdict | A 0 to 100 score with **every contributing reason listed**, so an analyst can check or reject the reasoning |
 
+## Supported file types
+
+Any file can be analysed: hashing, entropy, string extraction and YARA matching work on raw bytes. Identification comes from magic bytes, never from the file name.
+
+| Depth | Types |
+|---|---|
+| Full structural parsing | Windows PE: EXE and DLL, 32-bit (PE32) and 64-bit (PE32+) |
+| Identified, then scanned as bytes | ELF, Mach-O (32/64-bit), DOS MZ, PDF, OLE2 (legacy Office, MSI), RTF, ZIP (and DOCX/XLSX/JAR/APK), RAR, 7-Zip, gzip, PNG, JPEG, GIF, shebang scripts, plain ASCII text |
+| Anything else | Reported as "Unknown or plain data" and scanned as bytes |
+
+Archives are **not** extracted, so a file hidden inside a ZIP is only seen through strings and YARA.
+
+## Architecture
+
+```
+            file path
+                │  opened read-only, size-checked (200 MB limit)
+                ▼
+          analyzer.analyze()
+   ┌────────┬────────┼─────────┬──────────┐
+   ▼        ▼        ▼         ▼          ▼
+ hashes  identify  entropy  strings   pe (if PE)
+                                         │
+                yara_scan (yara-python → YARA-X → none)
+                          │
+                          ▼
+            scoring: each finding adds points
+            and a written reason (capped at 100)
+                          │
+              ┌───────────┴───────────┐
+              ▼                       ▼
+         JSON report           Markdown report (report.py)
+                                      │
+                               cli.py prints a summary
+                               and sets the exit code
+```
+
+Each module takes bytes and returns plain data, so modules can be tested on their own with synthetic input. Nothing in the pipeline writes to, runs or unpacks the sample.
+
 ## Install and run
 
 Requires Python 3.10 or newer.
