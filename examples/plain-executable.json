@@ -1,0 +1,92 @@
+{
+  "tool": {
+    "name": "Static File Intelligence",
+    "version": "1.0.0"
+  },
+  "analysed_at": "2026-12-21T08:20:25Z",
+  "file": {
+    "name": "hello.exe",
+    "size_bytes": 2048,
+    "md5": "c00379e4878065494b293b0b4617c198",
+    "sha1": "673d67e2f5e157c2d80629ba91467bcc375ed057",
+    "sha256": "a6db7d57a84ebfd9d55fc50757717aea69104ace631475f4d65f80216216bd24"
+  },
+  "identification": {
+    "type": "Windows PE executable",
+    "family": "executable",
+    "extension": ".exe",
+    "extension_mismatch": false
+  },
+  "entropy": 0.751,
+  "pe": {
+    "format": "PE32",
+    "machine": "x86 (i386)",
+    "timestamp": 1700000000,
+    "timestamp_utc": "2023-11-14 22:13:20 UTC",
+    "is_dll": false,
+    "entry_point": "0x1000",
+    "image_base": "0x400000",
+    "subsystem": "Windows console",
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_address": "0x1000",
+        "virtual_size": 16,
+        "raw_size": 512,
+        "permissions": "r-x",
+        "entropy": 0.02
+      },
+      {
+        "name": ".idata",
+        "virtual_address": "0x2000",
+        "virtual_size": 112,
+        "raw_size": 512,
+        "permissions": "rw-",
+        "entropy": 0.96
+      }
+    ],
+    "imports": {
+      "KERNEL32.dll": [
+        "ExitProcess",
+        "GetModuleHandleA"
+      ]
+    },
+    "warnings": []
+  },
+  "strings": {
+    "total_extracted": 6,
+    "truncated": false,
+    "indicators": {
+      "urls": [],
+      "ip_addresses": [],
+      "email_addresses": [],
+      "registry_paths": [],
+      "autorun_registry_keys": [],
+      "suspicious_apis": {},
+      "encoded_powershell": []
+    },
+    "sample": [
+      "This program cannot be run in DOS mode.",
+      ".text",
+      "`.idata",
+      "KERNEL32.dll",
+      "ExitProcess",
+      "GetModuleHandleA"
+    ]
+  },
+  "yara": {
+    "status": "ok",
+    "engine": "yara-x",
+    "detail": "",
+    "rule_files": [
+      "default.yar"
+    ],
+    "matches": []
+  },
+  "assessment": {
+    "score": 0,
+    "verdict": "No strong indicators",
+    "reasons": [],
+    "disclaimer": "Static analysis only: the file was never executed. A low score is not proof that a file is safe, and a high score is not proof that it is malicious. Treat findings as leads for further investigation."
+  }
+}

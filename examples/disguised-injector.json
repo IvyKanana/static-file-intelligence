@@ -1,0 +1,241 @@
+{
+  "tool": {
+    "name": "Static File Intelligence",
+    "version": "1.0.0"
+  },
+  "analysed_at": "2026-12-21T08:20:25Z",
+  "file": {
+    "name": "invoice.pdf",
+    "size_bytes": 6144,
+    "md5": "e7a90b5bf786464750c3de4908c1c05b",
+    "sha1": "5a14146dd4bf4a8d35aa79d8182ac88d8071b3e5",
+    "sha256": "d564b76281b9a163b18c00cc171f6d47ca3980f39f59543a1f6e55c2b291f41b"
+  },
+  "identification": {
+    "type": "Windows PE executable",
+    "family": "executable",
+    "extension": ".pdf",
+    "extension_mismatch": true
+  },
+  "entropy": 6.815,
+  "pe": {
+    "format": "PE32",
+    "machine": "x86 (i386)",
+    "timestamp": 1700000000,
+    "timestamp_utc": "2023-11-14 22:13:20 UTC",
+    "is_dll": false,
+    "entry_point": "0x1000",
+    "image_base": "0x400000",
+    "subsystem": "Windows console",
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_address": "0x1000",
+        "virtual_size": 335,
+        "raw_size": 512,
+        "permissions": "r-x",
+        "entropy": 4.25
+      },
+      {
+        "name": ".idata",
+        "virtual_address": "0x2000",
+        "virtual_size": 332,
+        "raw_size": 512,
+        "permissions": "rw-",
+        "entropy": 2.892
+      },
+      {
+        "name": "UPX1",
+        "virtual_address": "0x3000",
+        "virtual_size": 4096,
+        "raw_size": 4096,
+        "permissions": "rwx",
+        "entropy": 7.95
+      }
+    ],
+    "imports": {
+      "KERNEL32.dll": [
+        "OpenProcess",
+        "VirtualAllocEx",
+        "WriteProcessMemory",
+        "CreateRemoteThread",
+        "IsDebuggerPresent"
+      ],
+      "URLMON.dll": [
+        "URLDownloadToFileA"
+      ],
+      "SHELL32.dll": [
+        "ShellExecuteA"
+      ]
+    },
+    "warnings": []
+  },
+  "strings": {
+    "total_extracted": 41,
+    "truncated": false,
+    "indicators": {
+      "urls": [
+        "http://update-check.example.net/gate.php"
+      ],
+      "ip_addresses": [
+        "8.8.8.8"
+      ],
+      "email_addresses": [
+        "operator@example.org"
+      ],
+      "registry_paths": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater"
+      ],
+      "autorun_registry_keys": [
+        "  persist = HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater"
+      ],
+      "suspicious_apis": {
+        "anti_analysis": [
+          "IsDebuggerPresent"
+        ],
+        "download_execute": [
+          "ShellExecuteA",
+          "URLDownloadToFileA"
+        ],
+        "process_injection": [
+          "CreateRemoteThread",
+          "VirtualAllocEx",
+          "WriteProcessMemory"
+        ]
+      },
+      "encoded_powershell": [
+        "powershell.exe -NoP -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA="
+      ]
+    },
+    "sample": [
+      "This program cannot be run in DOS mode.",
+      ".text",
+      "`.idata",
+      "config:",
+      "  beacon = http://update-check.example.net/gate.php",
+      "  fallback = 8.8.8.8",
+      "  ignored = 203.0.113.50 and 192.168.1.10",
+      "  contact = operator@example.org",
+      "  persist = HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater",
+      "  launch = powershell.exe -NoP -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA=",
+      "KERNEL32.dll",
+      "OpenProcess",
+      "VirtualAllocEx",
+      "WriteProcessMemory",
+      "CreateRemoteThread",
+      "IsDebuggerPresent",
+      "URLMON.dll",
+      "URLDownloadToFileA",
+      "SHELL32.dll",
+      "ShellExecuteA",
+      "Oa9G)G",
+      "2}y 'l",
+      "!h86^F",
+      "*`8VB",
+      "<;IJG"
+    ]
+  },
+  "yara": {
+    "status": "ok",
+    "engine": "yara-x",
+    "detail": "",
+    "rule_files": [
+      "default.yar"
+    ],
+    "matches": [
+      {
+        "rule": "UPX_Packed",
+        "namespace": "default",
+        "description": "Section names or markers left by the UPX packer",
+        "weight": 10
+      },
+      {
+        "rule": "Process_Injection_APIs",
+        "namespace": "default",
+        "description": "API names used together for injecting code into another process",
+        "weight": 20
+      },
+      {
+        "rule": "Downloader_Pattern",
+        "namespace": "default",
+        "description": "Download-and-execute API alongside a URL",
+        "weight": 15
+      },
+      {
+        "rule": "Autorun_Persistence",
+        "namespace": "default",
+        "description": "References a registry autorun key used for persistence",
+        "weight": 15
+      },
+      {
+        "rule": "Encoded_PowerShell",
+        "namespace": "default",
+        "description": "PowerShell launched with an encoded command",
+        "weight": 20
+      }
+    ]
+  },
+  "assessment": {
+    "score": 100,
+    "verdict": "Highly suspicious",
+    "reasons": [
+      {
+        "points": 25,
+        "finding": "File is a Windows PE executable but is named with the extension '.pdf'"
+      },
+      {
+        "points": 25,
+        "finding": "Process-injection API set present: CreateRemoteThread, VirtualAllocEx, WriteProcessMemory"
+      },
+      {
+        "points": 20,
+        "finding": "Section UPX1 is both writable and executable (rwx)"
+      },
+      {
+        "points": 20,
+        "finding": "Contains a PowerShell command with an encoded payload"
+      },
+      {
+        "points": 20,
+        "finding": "YARA rule Process_Injection_APIs matched: API names used together for injecting code into another process"
+      },
+      {
+        "points": 20,
+        "finding": "YARA rule Encoded_PowerShell matched: PowerShell launched with an encoded command"
+      },
+      {
+        "points": 15,
+        "finding": "Section UPX1 has high entropy (7.95), suggesting packed or encrypted content"
+      },
+      {
+        "points": 15,
+        "finding": "Download/execute APIs appear alongside embedded URLs"
+      },
+      {
+        "points": 15,
+        "finding": "References a registry autorun key (possible persistence)"
+      },
+      {
+        "points": 15,
+        "finding": "YARA rule Downloader_Pattern matched: Download-and-execute API alongside a URL"
+      },
+      {
+        "points": 15,
+        "finding": "YARA rule Autorun_Persistence matched: References a registry autorun key used for persistence"
+      },
+      {
+        "points": 12,
+        "finding": "3 other suspicious API name(s) referenced"
+      },
+      {
+        "points": 10,
+        "finding": "Section name 'UPX1' is associated with a known packer"
+      },
+      {
+        "points": 10,
+        "finding": "YARA rule UPX_Packed matched: Section names or markers left by the UPX packer"
+      }
+    ],
+    "disclaimer": "Static analysis only: the file was never executed. A low score is not proof that a file is safe, and a high score is not proof that it is malicious. Treat findings as leads for further investigation."
+  }
+}

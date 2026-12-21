@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "static-file-intelligence"
+version = "1.0.0"
+description = "Static malware triage: hashes, file identification, strings, PE headers and YARA, without ever executing the sample."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ivy Kanana" }]
+dependencies = []
+
+[project.optional-dependencies]
+yara = ["yara-python>=4.5"]
+yarax = ["yara-x>=0.10"]
+dev = ["pytest>=8", "yara-x>=0.10"]
+
+[project.scripts]
+sfi = "sfi.cli:main"
+
+[tool.setuptools]
+packages = ["sfi"]
+
+[tool.setuptools.package-data]
+sfi = ["rules/*.yar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
